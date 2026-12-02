@@ -1,0 +1,8 @@
+# Tüm metin dosyalarında satır sonu LF olsun (Windows/Mac uyumu)
+* text=auto eol=lf
+
+# İkili dosyalara dokunma
+*.png binary
+*.jpg binary
+*.pdf binary
+*.gz  binary
