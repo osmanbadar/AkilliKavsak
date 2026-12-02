@@ -2,3 +2,22 @@
 __pycache__/
 *.pyc
 .env
+# macOS
+.DS_Store
+
+# Editör
+.vscode/
+.idea/
+
+# Loglar ve çıktılar
+*.log
+experiments/results/
+sumo/**/output/
+
+# Spark
+spark-checkpoints/
+spark-warehouse/
+
+# Python
+*.egg-info/
+.pytest_cache/
