@@ -48,7 +48,12 @@ services:
       - "8123:8123"
       - "9000:9000"
     environment:
-      CLICKHOUSE_MAX_MEMORY_USAGE: "${CLICKHOUSE_MAX_MEMORY_USAGE:-1500000000}"
+      CLICKHOUSE_USER: "${CLICKHOUSE_USER:-kavsak}"
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:-kavsak123}"
+      CLICKHOUSE_DB: "${CLICKHOUSE_DB:-traffic}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - ./clickhouse/config.d/memory.xml:/etc/clickhouse-server/config.d/memory.xml:ro
     mem_limit: 1800m
     healthcheck:
       test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]
