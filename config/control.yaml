@@ -1,0 +1,29 @@
+window:
+  length_s: 10
+  slide_s: 5
+
+levels:
+  queue:
+    medium: 6
+    high: 12
+    high_exit: 8
+  occupancy:
+    medium: 0.25
+    high: 0.45
+    high_exit: 0.35
+  speed_low_mps: 3.0
+
+decision:
+  consecutive_high: 3
+  consecutive_normal: 3
+  min_interval_s: 60
+
+plans:
+  default: fixed
+  NS: ns_priority
+  EW: ew_priority
+
+intersections:
+  - J1
+  - J2
+  - J3
