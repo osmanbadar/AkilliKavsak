@@ -38,3 +38,53 @@ SETTINGS kafka_broker_list = 'kafka:29092',
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS traffic.raw_mv TO traffic.raw AS
 SELECT * FROM traffic.raw_queue;
+-- ========== traffic.metrics ==========
+CREATE TABLE IF NOT EXISTS traffic.metrics
+(
+    run_id LowCardinality(String), tls_id LowCardinality(String), approach_group LowCardinality(String),
+    window_start Float64, window_end Float64,
+    avg_queue Float32, max_queue UInt16, avg_wait Float32, avg_speed Nullable(Float32),
+    avg_occupancy Float32, records UInt32, max_produced_at Float64,
+    ingested_at DateTime64(3) DEFAULT now64(3)
+)
+ENGINE = MergeTree
+ORDER BY (run_id, tls_id, approach_group, window_end);
+
+CREATE TABLE IF NOT EXISTS traffic.metrics_queue
+(
+    run_id String, tls_id String, approach_group String,
+    window_start Float64, window_end Float64,
+    avg_queue Float32, max_queue UInt16, avg_wait Float32, avg_speed Nullable(Float32),
+    avg_occupancy Float32, records UInt32, max_produced_at Float64
+)
+ENGINE = Kafka
+SETTINGS kafka_broker_list = 'kafka:29092', kafka_topic_list = 'traffic.metrics',
+         kafka_group_name = 'clickhouse_metrics', kafka_format = 'JSONEachRow',
+         kafka_skip_broken_messages = 100;
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS traffic.metrics_mv TO traffic.metrics AS
+SELECT * FROM traffic.metrics_queue;
+
+-- ========== system.stats ==========
+CREATE TABLE IF NOT EXISTS traffic.stats
+(
+    run_id LowCardinality(String), batch_id UInt64, num_input_rows UInt64,
+    input_rows_per_second Float64, processed_rows_per_second Float64,
+    batch_duration_ms UInt64, recorded_at Float64,
+    ingested_at DateTime64(3) DEFAULT now64(3)
+)
+ENGINE = MergeTree
+ORDER BY (run_id, batch_id);
+
+CREATE TABLE IF NOT EXISTS traffic.stats_queue
+(
+    run_id String, batch_id UInt64, num_input_rows UInt64, input_rows_per_second Float64,
+    processed_rows_per_second Float64, batch_duration_ms UInt64, recorded_at Float64
+)
+ENGINE = Kafka
+SETTINGS kafka_broker_list = 'kafka:29092', kafka_topic_list = 'system.stats',
+         kafka_group_name = 'clickhouse_stats', kafka_format = 'JSONEachRow',
+         kafka_skip_broken_messages = 100;
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS traffic.stats_mv TO traffic.stats AS
+SELECT * FROM traffic.stats_queue;
