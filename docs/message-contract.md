@@ -49,50 +49,54 @@ Pencere: 10 sn uzunluk, 5 sn kayma (config/control.yaml). Olay zamanı olarak pr
 
 | Alan | Tip | Birim | Açıklama / Spark hesabı |
 |---|---|---|---|
-| run_id | string | – | Koşu kimliği (gruplama anahtarı) |
-| tls_id | string | – | Kavşak (gruplama anahtarı) |
-| approach_group | string | – | NS / EW (gruplama anahtarı) |
-| window_start | float | epoch s | Pencere başlangıcı |
-| window_end | float | epoch s | Pencere bitişi |
-| avg_queue | float | araç | Şerit başına ortalama kuyruk, avg(queue) |
-| max_queue | int | araç | Penceredeki en uzun şerit kuyruğu, max(queue) |
-| avg_wait | float | s | avg(waiting_time) |
-| avg_speed | float \| null | m/s | avg(mean_speed); null (boş şerit) değerler ortalamaya katılmaz |
-| avg_occupancy | float | 0–1 | avg(occupancy) |
-| records | int | – | Penceredeki ham mesaj sayısı, count(*) |
-| max_produced_at | float | epoch s | Penceredeki son ham verinin üretim anı, max(produced_at) (gecikme ölçümü için) |
+| `run_id` | string | – | Koşu kimliği (gruplama anahtarı) |
+| `tls_id` | string | – | Kavşak (gruplama anahtarı) |
+| `approach_group` | string | – | NS / EW (gruplama anahtarı) |
+| `window_start` | float | epoch s | Pencere başlangıcı |
+| `window_end` | float | epoch s | Pencere bitişi |
+| `avg_queue` | float | araç | Şerit başına ortalama kuyruk, avg(queue) |
+| `max_queue` | int | araç | Penceredeki en uzun şerit kuyruğu, max(queue) |
+| `avg_wait` | float | s | avg(waiting_time) |
+| `avg_speed` | float \| null | m/s | avg(mean_speed); null (boş şerit) değerler ortalamaya katılmaz |
+| `avg_occupancy` | float | 0–1 | avg(occupancy) |
+| `records` | int | – | Penceredeki ham mesaj sayısı, count(*) |
+| `max_produced_at` | float | epoch s | Penceredeki son ham verinin üretim anı, max(produced_at) (gecikme ölçümü için) |
 
 Not: Kuyruk değerleri *şerit başına* ortalamadır. control.yaml'daki kuyruk eşikleri de şerit başına yorumlanır ve pilot koşularla kalibre edilir.
 
-json
+```json
 {"run_id":"surge_seed1_adaptive","tls_id":"J2","approach_group":"NS",
  "window_start":1765012340.0,"window_end":1765012350.0,
  "avg_queue":13.2,"max_queue":16,"avg_wait":35.1,"avg_speed":2.1,"avg_occupancy":0.44,
  "records":120,"max_produced_at":1765012350.9}
+ ```
+
 ## signal.commands
 Üreten: Karar servisi · Sıklık: yalnızca plan değişikliği kararı verildiğinde (CONTROL_MODE=adaptive). fixed modda komut gönderilmez.
 
 | Alan | Tip | Birim | Açıklama |
 |---|---|---|---|
-| command_id | string | – | Komut kimliği, uuid4().hex[:8] (signal.applied ile eşleştirme için) |
-| run_id | string | – | Koşu kimliği |
-| tls_id | string | – | Kavşak |
-| program_id | string | – | Geçilecek plan: fixed, ns_priority, ew_priority |
-| previous_program | string | – | Karar anındaki aktif plan |
-| approach_group | string | – | Kararı tetikleyen yön grubu (NS/EW); fixed'e dönüşte de son grup |
-| level | string | – | Tetikleyen seviye: LOW, MEDIUM, HIGH |
-| reason | string | – | Okunabilir gerekçe, ör. NS HIGH x3, NS normal x3 -> fixed |
-| avg_queue | float | araç | Kararı tetikleyen penceredeki değer |
-| avg_occupancy | float | 0–1 | Kararı tetikleyen penceredeki değer |
-| window_end | float | epoch s | Kararı tetikleyen pencerenin bitişi |
-| max_produced_at | float | epoch s | traffic.metrics'ten kopyalanır |
-| decided_at | float | epoch s | Kararın verildiği an, time.time() |
+| `command_id` | string | – | Komut kimliği, uuid4().hex[:8] (signal.applied ile eşleştirme için) |
+| `run_id` | string | – | Koşu kimliği |
+| `tls_id` | string | – | Kavşak |
+| `program_id` | string | – | Geçilecek plan: fixed, ns_priority, ew_priority |
+| `previous_program` | string | – | Karar anındaki aktif plan |
+| `approach_group` | string | – | Kararı tetikleyen yön grubu (NS/EW); fixed'e dönüşte de son grup |
+| `level` | string | – | Tetikleyen seviye: LOW, MEDIUM, HIGH |
+| `reason` | string | – | Okunabilir gerekçe, ör. NS HIGH x3, NS normal x3 -> fixed |
+| `avg_queue` | float | araç | Kararı tetikleyen penceredeki değer |
+| `avg_occupancy` | float | 0–1 | Kararı tetikleyen penceredeki değer |
+| `window_end` | float | epoch s | Kararı tetikleyen pencerenin bitişi |
+| `max_produced_at` | float | epoch s | traffic.metrics'ten kopyalanır |
+| `decided_at` | float | epoch s | Kararın verildiği an, time.time() |
 
-json
+```json
 {"command_id":"9f1c2e7a","run_id":"surge_seed1_adaptive","tls_id":"J2",
  "program_id":"ns_priority","previous_program":"fixed","approach_group":"NS","level":"HIGH",
  "reason":"NS HIGH x3","avg_queue":13.2,"avg_occupancy":0.44,
  "window_end":1765012350.0,"max_produced_at":1765012350.9,"decided_at":1765012352.0}
+ ```
+
 ## signal.applied
 Üreten: sumo-bridge · Sıklık: her `signal.commands` mesajı işlendiğinde 1 mesaj.
 
@@ -121,15 +125,16 @@ uçtan uca = `applied_at − max_produced_at`, analiz = `decided_at − max_prod
 
 | Alan | Tip | Birim | Açıklama / Spark kaynağı |
 |---|---|---|---|
-| run_id | string | – | Koşu kimliği (env'den) |
-| batch_id | int | – | batchId |
-| num_input_rows | int | kayıt | numInputRows |
-| input_rows_per_second | float | kayıt/s | inputRowsPerSecond |
-| processed_rows_per_second | float | kayıt/s | processedRowsPerSecond (raporda "işlenen kayıt/saniye") |
-| batch_duration_ms | int | ms | durationMs.triggerExecution |
-| recorded_at | float | epoch s | Kaydedildiği an, time.time() |
+| `run_id` | string | – | Koşu kimliği (env'den) |
+| `batch_id` | int | – | batchId |
+| `num_input_rows` | int | kayıt | numInputRows |
+| `input_rows_per_second` | float | kayıt/s | inputRowsPerSecond |
+| `processed_rows_per_second` | float | kayıt/s | processedRowsPerSecond (raporda "işlenen kayıt/saniye") |
+| `batch_duration_ms` | int | ms | durationMs.triggerExecution |
+| `recorded_at` | float | epoch s | Kaydedildiği an, time.time() |
 
-json
+```json
 {"run_id":"surge_seed1_adaptive","batch_id":42,"num_input_rows":180,
  "input_rows_per_second":36.0,"processed_rows_per_second":350.0,
  "batch_duration_ms":514,"recorded_at":1765012352.5}
+ ```
