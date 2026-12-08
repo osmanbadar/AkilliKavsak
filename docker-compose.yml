@@ -75,5 +75,13 @@ services:
       clickhouse:
         condition: service_healthy
     mem_limit: 400m
+  spark-streaming:
+    build: ./services/spark-streaming
+    container_name: akillikavsak-spark
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+    env_file: .env
+    mem_limit: 1600m    
 volumes:
   clickhouse-data:
