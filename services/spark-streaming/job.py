@@ -52,3 +52,31 @@ metrics = (raw.withWatermark("event_time", WATERMARK)
                    F.col("window.end").cast("double").alias("window_end"),
                    "avg_queue", "max_queue", "avg_wait", "avg_speed", "avg_occupancy",
                    "records", "max_produced_at"))
+query = (metrics
+         .select(F.col("tls_id").alias("key"), F.to_json(F.struct(*metrics.columns)).alias("value"))
+         .writeStream.format("kafka")
+         .option("kafka.bootstrap.servers", BOOTSTRAP)
+         .option("topic", TOPIC_OUT)
+         .option("checkpointLocation", CHECKPOINT)
+         .outputMode("append")
+         .trigger(processingTime=TRIGGER)
+         .start())
+
+# system.stats: her mikro-batch'in ilerleme bilgisini Kafka'ya yaz (raporda "işlenen kayıt/saniye")
+last_batch = -1
+while query.isActive:
+    p = query.lastProgress
+    if p and p["batchId"] != last_batch:
+        last_batch = p["batchId"]
+        stat = {"run_id": RUN_ID, "batch_id": p["batchId"],
+                "num_input_rows": p.get("numInputRows", 0),
+                "input_rows_per_second": float(p.get("inputRowsPerSecond") or 0.0),
+                "processed_rows_per_second": float(p.get("processedRowsPerSecond") or 0.0),
+                "batch_duration_ms": int(p.get("durationMs", {}).get("triggerExecution", 0)),
+                "recorded_at": time.time()}
+        (spark.createDataFrame([(json.dumps(stat),)], ["value"])
+              .write.format("kafka")
+              .option("kafka.bootstrap.servers", BOOTSTRAP)
+              .option("topic", TOPIC_STATS).save())
+    time.sleep(1)
+query.awaitTermination()
