@@ -88,3 +88,54 @@ SETTINGS kafka_broker_list = 'kafka:29092', kafka_topic_list = 'system.stats',
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS traffic.stats_mv TO traffic.stats AS
 SELECT * FROM traffic.stats_queue;
+-- ========== signal.commands ==========
+CREATE TABLE IF NOT EXISTS traffic.commands
+(
+    command_id String, run_id LowCardinality(String), tls_id LowCardinality(String),
+    program_id LowCardinality(String), previous_program LowCardinality(String),
+    approach_group LowCardinality(String), level LowCardinality(String), reason String,
+    avg_queue Float32, avg_occupancy Float32, window_end Float64,
+    max_produced_at Float64, decided_at Float64,
+    ingested_at DateTime64(3) DEFAULT now64(3)
+)
+ENGINE = MergeTree
+ORDER BY (run_id, tls_id, decided_at);
+
+CREATE TABLE IF NOT EXISTS traffic.commands_queue
+(
+    command_id String, run_id String, tls_id String, program_id String, previous_program String,
+    approach_group String, level String, reason String, avg_queue Float32, avg_occupancy Float32,
+    window_end Float64, max_produced_at Float64, decided_at Float64
+)
+ENGINE = Kafka
+SETTINGS kafka_broker_list = 'kafka:29092', kafka_topic_list = 'signal.commands',
+         kafka_group_name = 'clickhouse_commands', kafka_format = 'JSONEachRow',
+         kafka_skip_broken_messages = 100;
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS traffic.commands_mv TO traffic.commands AS
+SELECT * FROM traffic.commands_queue;
+
+-- ========== signal.applied ==========
+CREATE TABLE IF NOT EXISTS traffic.applied
+(
+    command_id String, run_id LowCardinality(String), tls_id LowCardinality(String),
+    program_id LowCardinality(String), previous_program LowCardinality(String),
+    status LowCardinality(String), max_produced_at Float64, decided_at Float64,
+    applied_at Float64, sim_time Float64,
+    ingested_at DateTime64(3) DEFAULT now64(3)
+)
+ENGINE = MergeTree
+ORDER BY (run_id, tls_id, applied_at);
+
+CREATE TABLE IF NOT EXISTS traffic.applied_queue
+(
+    command_id String, run_id String, tls_id String, program_id String, previous_program String,
+    status String, max_produced_at Float64, decided_at Float64, applied_at Float64, sim_time Float64
+)
+ENGINE = Kafka
+SETTINGS kafka_broker_list = 'kafka:29092', kafka_topic_list = 'signal.applied',
+         kafka_group_name = 'clickhouse_applied', kafka_format = 'JSONEachRow',
+         kafka_skip_broken_messages = 100;
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS traffic.applied_mv TO traffic.applied AS
+SELECT * FROM traffic.applied_queue;
