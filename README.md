@@ -42,3 +42,8 @@ docker compose up -d
 | Grafana | http://localhost:3000 |
 | ClickHouse | http://localhost:8123 |
 | Kafka (bilgisayardan) | localhost:9092 |
+
+## Harita ve Veri Kaynağı
+- Konum: İzmit, Kocaeli. Baç Kavşağı (Devlet Hastanesi) – Gazanfer Bilge Bulvarı – Cumhuriyet Bulvarı
+- Yol verisi: © OpenStreetMap katkıcıları, ODbL lisansı (https://www.openstreetmap.org/copyright)
+- Ağ üretimi: `./sumo/network/build_net.sh` (SUMO netconvert)
