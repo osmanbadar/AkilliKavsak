@@ -139,3 +139,21 @@ SETTINGS kafka_broker_list = 'kafka:29092', kafka_topic_list = 'signal.applied',
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS traffic.applied_mv TO traffic.applied AS
 SELECT * FROM traffic.applied_queue;
+-- ========== Analiz görünümleri ==========
+-- Uçtan uca gecikme: son ham verinin üretilmesinden kararın SUMO'da uygulanmasına (ms)
+CREATE VIEW IF NOT EXISTS traffic.v_latency AS
+SELECT run_id, tls_id, command_id, program_id, status, sim_time,
+       (applied_at - max_produced_at) * 1000 AS e2e_ms,
+       (decided_at - max_produced_at) * 1000 AS analysis_ms,
+       (applied_at - decided_at)      * 1000 AS apply_ms
+FROM traffic.applied;
+
+-- Süreklilik: seq numaralarında boşluk var mı (kayıp mesaj oranı)
+CREATE VIEW IF NOT EXISTS traffic.v_continuity AS
+SELECT run_id,
+       count()                       AS received,
+       max(seq) - min(seq) + 1       AS expected,
+       expected - received           AS missing,
+       round(100 * received / expected, 2) AS continuity_pct
+FROM (SELECT DISTINCT run_id, seq FROM traffic.raw)
+GROUP BY run_id;
