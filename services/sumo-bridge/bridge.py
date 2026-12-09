@@ -14,13 +14,11 @@ import sys
 import time
 
 import yaml
-from confluent_kafka import Producer
-
+from confluent_kafka import Consumer, Producer
 sys.path.append(os.path.join(os.environ["SUMO_HOME"], "tools"))
 import traci  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-
 
 def parse_args():
     env = os.environ.get
@@ -77,13 +75,40 @@ def read_lane(lane_id):
     }
 
 
+def handle_command(cmd, args, producer, topic_applied):
+    """signal.commands mesajını uygular ve signal.applied'a sonucu yazar."""
+    tls = cmd.get("tls_id")
+    program = cmd.get("program_id")
+    previous = traci.trafficlight.getProgram(tls)
+    valid = {lg.programID for lg in traci.trafficlight.getAllProgramLogics(tls)}
+    if args.mode != "adaptive" or program not in valid or program == previous:
+        status = "skipped"
+    else:
+        traci.trafficlight.setProgram(tls, program)
+        status = "applied"
+    applied = {
+        "command_id": cmd.get("command_id"), "run_id": args.run_id, "tls_id": tls,
+        "program_id": program, "previous_program": previous, "status": status,
+        "max_produced_at": cmd.get("max_produced_at"), "decided_at": cmd.get("decided_at"),
+        "applied_at": time.time(), "sim_time": traci.simulation.getTime(),
+    }
+    producer.produce(topic_applied, key=tls, value=json.dumps(applied))
+    print(f"[komut] t={applied['sim_time']:.0f} {tls[:20]} {previous} -> {program}: {status}", flush=True)
+
+
 def main():
     args = parse_args()
     env = os.environ.get
     topic_raw = env("TOPIC_TRAFFIC_RAW", "traffic.raw")
+    topic_cmd = env("TOPIC_SIGNAL_COMMANDS", "signal.commands")
+    topic_applied = env("TOPIC_SIGNAL_APPLIED", "signal.applied")
 
     lanes = load_lanes(args)
     producer = Producer({"bootstrap.servers": args.bootstrap, "linger.ms": 20})
+    consumer = Consumer({"bootstrap.servers": args.bootstrap,
+                         "group.id": f"sumo-bridge-{args.run_id}",
+                         "auto.offset.reset": "latest"})
+    consumer.subscribe([topic_cmd])
 
     start_sumo(args)
     print(f"[bridge] run_id={args.run_id} mode={args.mode} kavşak={len(lanes)} "
@@ -111,11 +136,22 @@ def main():
             if int(sim_time) % 60 == 0:
                 print(f"[bridge] t={sim_time:.0f} araç={traci.vehicle.getIDCount()} mesaj={seq}", flush=True)
 
-            # 2) Gerçek zamana yetiş: adım toplam step_delay sürsün
-            time.sleep(max(0.0, args.step_delay - (time.time() - step_start)))
+            # 2) Adımın kalan süresinde komut dinle: komut gelir gelmez uygulanır.
+            #    Böylece adım toplam step_delay sürer (gerçek zamana göre ilerler).
+            deadline = step_start + args.step_delay
+            while True:
+                m = consumer.poll(max(0.0, deadline - time.time()))
+                if m is not None and not m.error():
+                    cmd = json.loads(m.value())
+                    if cmd.get("run_id") == args.run_id and cmd.get("tls_id") in lanes:
+                        handle_command(cmd, args, producer, topic_applied)
+                        producer.poll(0)
+                if time.time() >= deadline:
+                    break
     finally:
         traci.close()
         producer.flush(10)
+        consumer.close()
         print(f"[bridge] bitti, toplam mesaj={seq}", flush=True)
 
 
