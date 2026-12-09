@@ -83,5 +83,15 @@ services:
         condition: service_completed_successfully
     env_file: .env
     mem_limit: 1600m    
+  decision-service:
+    build: ./services/decision-service
+    container_name: akillikavsak-decision
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+    env_file: .env
+    volumes:
+      - ./config:/app/config:ro
+    mem_limit: 200m  
 volumes:
   clickhouse-data:
