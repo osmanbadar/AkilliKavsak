@@ -1,0 +1,244 @@
+{
+  "1295374310": {
+    "193794856#1_0": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "193794856#1",
+      "street": "Hafız Binbaşı Caddesi"
+    },
+    "200976551#8_0": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "200976551#8",
+      "street": "Cumhuriyet Bulvarı"
+    },
+    "200976551#8_1": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "200976551#8",
+      "street": "Cumhuriyet Bulvarı"
+    }
+  },
+  "cluster_2109305880_6520959034_6520959036": {
+    "114333139#2_0": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "114333139#2",
+      "street": "Şehit Rafet Karacan Bulvarı"
+    },
+    "114333139#2_1": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "114333139#2",
+      "street": "Şehit Rafet Karacan Bulvarı"
+    },
+    "114333139#2_2": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "114333139#2",
+      "street": "Şehit Rafet Karacan Bulvarı"
+    }
+  },
+  "joinedS_1369372614_1369372642_1369372656_1369372678": {
+    "122580050_0": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "122580050",
+      "street": "Baç Kavşağı"
+    },
+    "122580050_1": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "122580050",
+      "street": "Baç Kavşağı"
+    },
+    "122580056#1_0": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "122580056#1",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "122580056#1_1": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "122580056#1",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "122580057#6_0": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "122580057#6",
+      "street": "Turan Güneş Caddesi"
+    },
+    "122580057#6_1": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "122580057#6",
+      "street": "Turan Güneş Caddesi"
+    },
+    "227605310#2_0": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "227605310#2",
+      "street": "Turan Güneş Caddesi"
+    },
+    "227605310#2_1": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "227605310#2",
+      "street": "Turan Güneş Caddesi"
+    },
+    "875606265#3_0": {
+      "approach": "N",
+      "group": "NS",
+      "edge": "875606265#3",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "875606265#3_1": {
+      "approach": "N",
+      "group": "NS",
+      "edge": "875606265#3",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "875606266_0": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "875606266",
+      "street": "Baç Kavşağı"
+    },
+    "875606266_1": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "875606266",
+      "street": "Baç Kavşağı"
+    },
+    "875606267_0": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "875606267",
+      "street": "Baç Kavşağı"
+    },
+    "875606267_1": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "875606267",
+      "street": "Baç Kavşağı"
+    },
+    "875809869_0": {
+      "approach": "N",
+      "group": "NS",
+      "edge": "875809869",
+      "street": "Baç Kavşağı"
+    },
+    "875809869_1": {
+      "approach": "N",
+      "group": "NS",
+      "edge": "875809869",
+      "street": "Baç Kavşağı"
+    }
+  },
+  "joinedS_2363062624_9449574130_cluster_2363062636_5661714310_6520959031_9449574131": {
+    "1024798802#0_0": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "1024798802#0",
+      "street": ""
+    },
+    "1024798802#0_1": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "1024798802#0",
+      "street": ""
+    },
+    "1024798803_0": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "1024798803",
+      "street": "Atatürk Bulvarı"
+    },
+    "1024798803_1": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "1024798803",
+      "street": "Atatürk Bulvarı"
+    },
+    "1024798805_0": {
+      "approach": "N",
+      "group": "NS",
+      "edge": "1024798805",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "1024798805_1": {
+      "approach": "N",
+      "group": "NS",
+      "edge": "1024798805",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "1024798811_0": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "1024798811",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "1024798811_1": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "1024798811",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "1024798812_0": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "1024798812",
+      "street": "Atatürk Bulvarı"
+    },
+    "1024798812_1": {
+      "approach": "E",
+      "group": "EW",
+      "edge": "1024798812",
+      "street": "Atatürk Bulvarı"
+    },
+    "200976551#14_0": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "200976551#14",
+      "street": "Cumhuriyet Bulvarı"
+    },
+    "200976551#14_1": {
+      "approach": "W",
+      "group": "EW",
+      "edge": "200976551#14",
+      "street": "Cumhuriyet Bulvarı"
+    },
+    "83239151#2_0": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "83239151#2",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "83239151#2_1": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "83239151#2",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "83239151#2_2": {
+      "approach": "S",
+      "group": "NS",
+      "edge": "83239151#2",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "875606262#2_0": {
+      "approach": "N",
+      "group": "NS",
+      "edge": "875606262#2",
+      "street": "Gazanfer Bilge Bulvarı"
+    },
+    "875606262#2_1": {
+      "approach": "N",
+      "group": "NS",
+      "edge": "875606262#2",
+      "street": "Gazanfer Bilge Bulvarı"
+    }
+  }
+}
