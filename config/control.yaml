@@ -28,4 +28,4 @@ intersections:
   J1: joinedS_1369372614_1369372642_1369372656_1369372678   # Baç Kavşağı (Devlet Hastanesi)
   J2: joinedS_2363062624_9449574130_cluster_2363062636_5661714310_6520959031_9449574131   # Atatürk – Cumhuriyet – Gazanfer Bilge
   J3: "1295374310"   # Cumhuriyet Blv × Hafız Binbaşı Cd
-  J4: cluster_2109305880_6520959034_6520959036   # Atatürk Blv × Ş. Rafet Karacan (yedek)
+  # J4: cluster_2109305880_6520959034_6520959036   # tek yaklaşımlı, NS/EW ayrımı yok → kontrol dışı
