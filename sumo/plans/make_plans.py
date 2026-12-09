@@ -1,3 +1,11 @@
+"""Her trafik ışığı için yön gruplarını (NS/EW) bulur ve 3 sinyal planı üretir.
+
+Çıktılar (sumo/plans/):
+  approaches.json : tls_id -> şerit -> {approach, group, edge, street}
+  plans.add.xml   : her kavşak için fixed / ns_priority / ew_priority programları
+
+Kullanım: python sumo/plans/make_plans.py
+"""
 import json
 import math
 import os
