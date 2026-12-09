@@ -21,12 +21,32 @@ NET = os.path.join(HERE, "..", "network", "net.net.xml")
 PRIORITY_FACTOR = 1.5   # öncelikli yönün yeşil fazları bu oranda uzar
 OTHER_FACTOR = 0.67     # diğer yönün yeşil fazları bu oranda kısalır
 MIN_GREEN = 5           # hiçbir yeşil faz bundan kısa olamaz (sn)
+MEASURE_LENGTH = 100    # kuyruk ölçümü için ışıktan geriye bakılan mesafe (m)
 def approach_of(lane):
     """Şeridin kavşağa giriş yönünü bulur. Araç kuzeye gidiyorsa güneyden geliyordur."""
     (x1, y1), (x2, y2) = lane.getShape()[-2], lane.getShape()[-1]
     heading = math.degrees(math.atan2(x2 - x1, y2 - y1)) % 360   # 0 = kuzey, 90 = doğu
     side = ["S", "W", "N", "E"][int(((heading + 45) % 360) // 90)]
     return side, ("NS" if side in ("N", "S") else "EW")
+
+
+def measure_chain(lane):
+    """Işıktan geriye doğru düz devam eden şerit zincirini bulur (MEASURE_LENGTH metreye kadar).
+    OSM yolları kısa parçalara bölündüğü için kuyruk sadece son parçada ölçülürse olduğundan
+    çok küçük görünür. Her eleman [şerit, ışığa uzaklık(m)] çiftidir; başka bir ışıklı
+    kavşağa ya da ayrım noktasına gelince durur."""
+    chain, dist, current = [[lane.getID(), 0.0]], lane.getLength(), lane
+    while dist < MEASURE_LENGTH:
+        prevs = [p for p in current.getIncoming() if p.getEdge().getFunction() != "internal"]
+        straight = [p for p in prevs
+                    if any(c.getToLane() == current and c.getDirection() == "s" for c in p.getOutgoing())]
+        options = straight or (prevs if len(prevs) == 1 else [])
+        if len(options) != 1 or options[0].getEdge().getToNode().getType() == "traffic_light":
+            break
+        current = options[0]
+        chain.append([current.getID(), round(dist, 1)])
+        dist += current.getLength()
+    return chain
 
 
 def phase_groups(phases, link_group):
@@ -69,12 +89,18 @@ def main():
     for tls in sorted(net.getTrafficLights(), key=lambda t: t.getID()):
         tid = tls.getID()
         link_group, lanes = {}, {}
+        tls_nodes = {c[0].getEdge().getToNode().getID() for c in tls.getConnections()}
         for in_lane, _, idx in tls.getConnections():
             side, group = approach_of(in_lane)
             link_group[idx] = group
+            # Kavşağın kendi düğümleri arasındaki ara şeritler giriş yolu değildir, ölçülmez
+            if in_lane.getEdge().getFromNode().getID() in tls_nodes:
+                continue
             lanes[in_lane.getID()] = {"approach": side, "group": group,
                                       "edge": in_lane.getEdge().getID(),
                                       "street": in_lane.getEdge().getName()}
+        for lane_id in lanes:
+            lanes[lane_id]["measure_lanes"] = measure_chain(net.getLane(lane_id))
         approaches[tid] = dict(sorted(lanes.items()))
 
         phases = list(tls.getPrograms().values())[0].getPhases()

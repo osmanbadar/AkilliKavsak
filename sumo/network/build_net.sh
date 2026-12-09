@@ -17,25 +17,19 @@ if [[ "${1:-}" == "--download" || ! -f map.osm ]]; then
     https://overpass-api.de/api/interpreter -o map.osm
 fi
 
-# 1. aşama: OSM -> SUMO ağı. J1 (Baç Kavşağı) ve J3 düğümleri elle ışıklı yapılır.
-netconvert --osm-files map.osm \
+# join.nod.xml: bölünmüş yolların kesiştiği J1 (Baç Kavşağı) ve J2'nin OSM düğümlerini
+# tek kavşak düğümünde birleştirir. Ayrı düğüm bırakılırsa aradaki 0,1–2 m'lik
+# bağlantılarda sola dönen araçlar sıkışıp kavşağı kilitler.
+# --tls.set 1295374310: OSM'de ışığı yaklaşım yolunda işaretli olan J3'ü ışıklı yapar.
+netconvert --osm-files map.osm --node-files join.nod.xml \
   --type-files "$SUMO_HOME/data/typemap/osmNetconvert.typ.xml" \
   --keep-edges.by-vclass passenger \
   --remove-edges.by-type highway.service,highway.track,highway.path,highway.footway,highway.steps,highway.cycleway,highway.pedestrian \
   --geometry.remove --ramps.guess --roundabouts.guess --junctions.join \
-  --tls.guess-signals --tls.discard-simple \
-  --tls.set 1369372656,1369372614,1369372642,1369372678,1295374310 \
+  --tls.guess-signals --tls.discard-simple --tls.set 1295374310 \
   --tls.join --tls.join-dist 30 \
   --output.street-names \
   --no-warnings \
-  -o net_stage1.net.xml
-
-# 2. aşama: J2'nin (Atatürk–Cumhuriyet–Gazanfer Bilge) birleşen düğümleri ışıklı yapılır.
-netconvert -s net_stage1.net.xml \
-  --tls.set cluster_2363062636_5661714310_6520959031_9449574131,9449574130,2363062624 \
-  --tls.join --tls.join-dist 30 \
-  --no-warnings \
   -o net.net.xml
 
-rm -f net_stage1.net.xml
 echo "Tamam: $(pwd)/net.net.xml ($(grep -c '<tlLogic' net.net.xml) ışıklı kavşak)"
