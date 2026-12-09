@@ -63,14 +63,39 @@ def start_sumo(args):
     traci.start(cmd)
 
 
-def read_lane(lane_id):
-    veh = traci.lane.getLastStepVehicleNumber(lane_id)
+MEASURE_LENGTH = 100.0   # ışıktan geriye ölçülen mesafe (m), make_plans.py ile aynı
+_lane_length = {}
+
+
+def read_lane(info):
+    """Bir giriş şeridinin metriklerini, ışığa MEASURE_LENGTH metreden yakın araçlardan hesaplar.
+    info["measure_lanes"]: ışıktan geriye [şerit, ışığa uzaklık] zinciri (approaches.json)."""
+    queue = veh = 0
+    wait = speed_sum = veh_length = covered = 0.0
+    for lane_id, offset in info["measure_lanes"]:
+        if offset >= MEASURE_LENGTH:
+            break
+        if lane_id not in _lane_length:
+            _lane_length[lane_id] = traci.lane.getLength(lane_id)
+        length = _lane_length[lane_id]
+        covered = min(MEASURE_LENGTH, offset + length)
+        for v in traci.lane.getLastStepVehicleIDs(lane_id):
+            if offset + length - traci.vehicle.getLanePosition(v) > MEASURE_LENGTH:
+                continue                       # ışığa 100 m'den uzak
+            speed = traci.vehicle.getSpeed(v)
+            veh += 1
+            speed_sum += speed
+            wait += traci.vehicle.getWaitingTime(v)
+            veh_length += traci.vehicle.getLength(v)
+            if speed < 0.1:                    # SUMO'nun "duran araç" tanımı
+                queue += 1
     return {
-        "queue": traci.lane.getLastStepHaltingNumber(lane_id),
-        "waiting_time": round(traci.lane.getWaitingTime(lane_id), 2),
-        # Boş şeritte SUMO hız sınırını döndürür, bu yüzden null gönderilir
-        "mean_speed": round(traci.lane.getLastStepMeanSpeed(lane_id), 2) if veh > 0 else None,
-        "occupancy": round(traci.lane.getLastStepOccupancy(lane_id) / 100.0, 4),  # % -> 0-1
+        "queue": queue,
+        "waiting_time": round(wait, 2),
+        # Şeritte araç yoksa hız null (sözleşme)
+        "mean_speed": round(speed_sum / veh, 2) if veh else None,
+        # Doluluk: araç uzunlukları toplamı / ölçülen mesafe (0-1)
+        "occupancy": round(min(1.0, veh_length / covered), 4) if covered else 0.0,
         "veh_count": veh,
     }
 
@@ -128,7 +153,7 @@ def main():
                     msg = {"run_id": args.run_id, "seq": seq, "sim_time": sim_time,
                            "produced_at": time.time(), "tls_id": tls,
                            "approach": info["approach"], "approach_group": info["group"],
-                           "lane_id": lane_id, **read_lane(lane_id), "current_program": program}
+                           "lane_id": lane_id, **read_lane(info), "current_program": program}
                     producer.produce(topic_raw, key=tls, value=json.dumps(msg))
                     seq += 1
             producer.poll(0)
