@@ -1,0 +1,7 @@
+<additional>
+    <rerouter id="lane_closure" edges="200976551#12">
+        <interval begin="600" end="1500">
+            <closingLaneReroute id="200976551#12_1" disallow="passenger"/>
+        </interval>
+    </rerouter>
+</additional>
