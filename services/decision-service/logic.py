@@ -75,7 +75,7 @@ class DecisionEngine:
     def on_metrics(self, m: dict) -> dict | None:
         tls_id = m["tls_id"]
         grp = m["approach_group"]
-        st = self._get_state(tls_id)
+        st = self._get_state((m.get("run_id"), tls_id))
         lvl = self.level(m)
 
         st.last_metrics[grp] = m
