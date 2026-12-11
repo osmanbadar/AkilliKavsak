@@ -6,7 +6,7 @@ from confluent_kafka import Producer
 
 DURATION = int(sys.argv[1]) if len(sys.argv) > 1 else 60
 p = Producer({"bootstrap.servers": "localhost:9092"})
-TLS = {"J1": "joinedS_1369372614_1369372642_1369372656_1369372678", "J3": "1295374310"}
+TLS = {"J1": "GS_cluster_1369372614_1369372642_1369372656_1369372678", "J3": "1295374310"}
 seq = 0
 for t in range(DURATION):
     for short, tls in TLS.items():
