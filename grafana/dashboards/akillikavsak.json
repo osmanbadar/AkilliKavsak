@@ -1,0 +1,447 @@
+{
+  "uid": "akillikavsak",
+  "title": "AkilliKavsak – Trafik ve Sinyal Kontrolü",
+  "editable": true,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "run_id",
+        "label": "Koşu",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "query": "SELECT run_id FROM traffic.raw GROUP BY run_id ORDER BY max(produced_at) DESC",
+        "definition": "SELECT run_id FROM traffic.raw GROUP BY run_id ORDER BY max(produced_at) DESC",
+        "refresh": 2,
+        "sort": 0,
+        "current": {},
+        "includeAll": false,
+        "multi": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Veri sürekliliği",
+      "type": "stat",
+      "description": "traffic.raw seq numaralarına göre kayıp mesaj oranı",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT continuity_pct AS `Süreklilik %`, received AS `Alınan`, missing AS `Kayıp` FROM traffic.v_continuity WHERE run_id = '${run_id}'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 2,
+      "title": "Uçtan uca gecikme (ort / p95)",
+      "type": "stat",
+      "description": "Son ham verinin üretiminden kararın SUMO'da uygulanmasına kadar geçen süre",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT round(avg(e2e_ms)) AS `Ortalama ms`, round(quantile(0.95)(e2e_ms)) AS `p95 ms`, count() AS `Uygulanan komut` FROM traffic.v_latency WHERE run_id = '${run_id}' AND status = 'applied'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 3,
+      "title": "Bridge mesaj hızı (kayıt/sn)",
+      "type": "stat",
+      "description": "",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT round(count() / greatest(1, max(produced_at) - min(produced_at)), 1) AS `kayıt/sn` FROM traffic.raw WHERE run_id = '${run_id}'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "title": "Spark işleme hızı (kayıt/sn)",
+      "type": "stat",
+      "description": "Seçili zaman aralığındaki mikro-batch'lerin ortalaması (system.stats)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT round(avg(processed_rows_per_second)) AS `ort. kayıt/sn` FROM traffic.stats WHERE $__timeFilter(recorded_at) AND num_input_rows > 0"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 5,
+      "title": "Ortalama kuyruk – şerit başına (araç)",
+      "type": "timeseries",
+      "description": "Spark 10 sn / 5 sn kayan pencere çıktısı (traffic.metrics)",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "queryType": "timeseries",
+          "rawSql": "SELECT toDateTime64(window_end, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ' ', approach_group) AS seri, avg_queue FROM traffic.metrics WHERE run_id = '${run_id}' ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.seri}"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 6,
+      "title": "Ortalama doluluk (0–1)",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "queryType": "timeseries",
+          "rawSql": "SELECT toDateTime64(window_end, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ' ', approach_group) AS seri, avg_occupancy FROM traffic.metrics WHERE run_id = '${run_id}' ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.seri}",
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 7,
+      "title": "Aktif sinyal planı",
+      "type": "state-timeline",
+      "description": "",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT toStartOfInterval(toDateTime(produced_at), INTERVAL 5 SECOND) AS time, anyIf(current_program, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) = 'J1') AS J1, anyIf(current_program, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) = 'J2') AS J2, anyIf(current_program, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) = 'J3') AS J3 FROM traffic.raw WHERE run_id = '${run_id}' GROUP BY time ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "fixed": {
+                  "color": "blue",
+                  "index": 0
+                },
+                "ns_priority": {
+                  "color": "orange",
+                  "index": 1
+                },
+                "ew_priority": {
+                  "color": "purple",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "rowHeight": 0.8
+      }
+    },
+    {
+      "id": 8,
+      "title": "Ortalama bekleme süresi (sn)",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "queryType": "timeseries",
+          "rawSql": "SELECT toDateTime64(window_end, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ' ', approach_group) AS seri, avg_wait FROM traffic.metrics WHERE run_id = '${run_id}' ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.seri}",
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 9,
+      "title": "Uçtan uca gecikme (ms)",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "queryType": "timeseries",
+          "rawSql": "SELECT toDateTime64(applied_at, 3) AS time, e2e_ms AS `uçtan uca`, analysis_ms AS `analiz`, apply_ms AS `uygulama` FROM traffic.v_latency v JOIN traffic.applied a USING (command_id) WHERE v.run_id = '${run_id}' ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 10,
+      "title": "Kontrol kararları",
+      "type": "table",
+      "description": "",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT toDateTime(decided_at) AS `Zaman`, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) AS `Kavşak`, previous_program AS `Önceki`, program_id AS `Yeni plan`, reason AS `Gerekçe`, round(avg_queue, 1) AS `Kuyruk`, round(avg_occupancy, 2) AS `Doluluk` FROM traffic.commands WHERE run_id = '${run_id}' ORDER BY decided_at DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 11,
+      "title": "Spark mikro-batch işleme hızı",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 27,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "queryType": "timeseries",
+          "rawSql": "SELECT toDateTime64(recorded_at, 3) AS time, processed_rows_per_second AS `işlenen kayıt/sn`, input_rows_per_second AS `gelen kayıt/sn` FROM traffic.stats WHERE $__timeFilter(recorded_at) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}
