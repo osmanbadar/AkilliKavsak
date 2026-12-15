@@ -4,17 +4,17 @@ window:
 
 levels:
   queue:
-    medium: 6
-    high: 12
-    high_exit: 8
+    medium: 2.5
+    high: 5
+    high_exit: 3.5
   occupancy:
-    medium: 0.25
-    high: 0.45
-    high_exit: 0.35
+    medium: 0.18
+    high: 0.30
+    high_exit: 0.22
   speed_low_mps: 3.0
 
 decision:
-  consecutive_high: 3
+  consecutive_high: 2
   consecutive_normal: 3
   min_interval_s: 60
 
