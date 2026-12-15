@@ -186,16 +186,26 @@ def test_fixed_mode_no_commands():
             }
         )
     assert sent == []
-    def test_new_run_starts_fresh():
-     """Önceki koşunun planı ve son değişiklik zamanı yeni koşuya taşınmamalı."""
+def test_new_run_starts_fresh():
+    """Önceki koşunun planı ve son değişiklik zamanı yeni koşuya taşınmamalı."""
     eng = DecisionEngine(sample_cfg())
     def m(run, t):
-        return {"run_id": run, "tls_id": "J2", "approach_group": "NS", "window_end": t,
-                "avg_queue": 15, "avg_occupancy": 0.1, "avg_speed": 5.0, "max_produced_at": t}
+        return {
+            "run_id": run,
+            "tls_id": "J2",
+            "approach_group": "NS",
+            "window_end": t,
+            "avg_queue": 15,
+            "avg_occupancy": 0.1,
+            "avg_speed": 5.0,
+            "max_produced_at": t,
+        }
+
     cmd = None
     for t in (100, 105, 110):
         cmd = eng.on_metrics(m("surge_seed1_adaptive", t)) or cmd
-    assert cmd["program_id"] == "ns_priority"
+    assert cmd is not None and cmd["program_id"] == "ns_priority"
+
     # 20 sn sonra yeni koşu: min_interval önceki koşuya göre hesaplanmamalı
     cmd = None
     for t in (130, 135, 140):
