@@ -18,8 +18,8 @@ import sumolib  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 NET = os.path.join(HERE, "..", "network", "net.net.xml")
 
-PRIORITY_FACTOR = 1.5   # öncelikli yönün yeşil fazları bu oranda uzar
-OTHER_FACTOR = 0.67     # diğer yönün yeşil fazları bu oranda kısalır
+PRIORITY_FACTOR = 1.3   # öncelikli yönün yeşil fazları bu oranda uzar
+OTHER_FACTOR = 0.8      # diğer yönün yeşil fazları bu oranda kısalır
 MIN_GREEN = 5           # hiçbir yeşil faz bundan kısa olamaz (sn)
 MEASURE_LENGTH = 100    # kuyruk ölçümü için ışıktan geriye bakılan mesafe (m)
 def approach_of(lane):
