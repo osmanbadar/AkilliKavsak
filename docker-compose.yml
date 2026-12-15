@@ -99,6 +99,8 @@ services:
       topic-init:
         condition: service_completed_successfully
     env_file: .env
+    environment:
+      CONTROL_MODE: ${CONTROL_MODE:-adaptive}
     volumes:
       - ./config:/app/config:ro
     mem_limit: 200m  
