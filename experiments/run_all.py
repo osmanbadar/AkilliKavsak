@@ -64,6 +64,10 @@ def check_services(env):
     if missing:
         sys.exit(f"Çalışmayan servisler: {', '.join(sorted(missing))}. Önce: docker compose up -d --build")
 
+def stop_demo(env):
+    """docker compose up ile açılan demo simülasyonunu durdurur; deneyin Spark yükünü değiştirmesin."""
+    subprocess.run(["docker", "compose", "stop", "sumo-bridge"], cwd=ROOT, env=env,
+                   check=True, capture_output=True, text=True)
 
 def set_mode(env, mode):
     """Karar servisini verilen modla yeniden oluşturur ve dinlemeye başlamasını bekler."""
@@ -190,6 +194,7 @@ def main():
         return
 
     check_services(env)
+    stop_demo(env)
     if sys.platform == "darwin":       # betik çalıştığı sürece Mac'in boşta uyumasını engeller
         subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
 
