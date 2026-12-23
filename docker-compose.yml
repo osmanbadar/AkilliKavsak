@@ -104,5 +104,24 @@ services:
     volumes:
       - ./config:/app/config:ro
     mem_limit: 200m  
+  sumo-bridge:
+    build: ./services/sumo-bridge
+    container_name: akillikavsak-bridge
+    depends_on:
+      topic-init:
+        condition: service_completed_successfully
+      clickhouse:
+        condition: service_healthy
+      spark-streaming:
+        condition: service_started
+      decision-service:
+        condition: service_started
+    env_file: .env
+    environment:
+      BRIDGE_BOOTSTRAP: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:29092}
+    volumes:
+      - ./sumo:/app/sumo:ro
+      - ./config:/app/config:ro
+    mem_limit: 500m
 volumes:
   clickhouse-data:
