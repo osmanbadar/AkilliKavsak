@@ -98,6 +98,26 @@ Seçenekler: `--scenarios surge`, `--seeds 99`, `--modes adaptive`, `--end 600` 
 
 Kuyruk değerleri ışığa son 100 m'de ve talebin sürdüğü ilk 1800 saniyede ölçülür. Toplam durma ve tripinfo metrikleri bütün ağı ve koşunun tamamını kapsar.
 
+### Analiz
+Tabloları ve grafikleri yeniden üretmek için:
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r experiments/requirements.txt
+python experiments/analyze.py
+```
+Çıktılar `experiments/analysis/` altına yazılır:
+| Dosya | İçerik |
+|---|---|
+| `ozet_tablo.md` | 8 metrik × 3 senaryo: seed ortalaması ± std ve yüzde iyileşme |
+| `seed_bazinda_durma.md` | Toplam durmada seed bazında iyileşme |
+| `sistem_metrikleri.md` | Uçtan uca gecikme, Spark kayıt/sn, veri sürekliliği |
+| `durma_bar.png`, `bekleme_bar.png` | Senaryo bazında sabit ve adaptif karşılaştırması |
+| `zaman_serisi_durma.png` | Zamana göre duran araç sayısı |
+| `kavsak_kuyruk_surge.png` | surge senaryosunda kavşak bazında kuyruk |
+| `gecikme_dagilimi.png` | Uçtan uca gecikme dağılımı |
+Yüzde iyileşme pozitifse adaptif kontrol daha iyidir.
+
 ## Ağı, Planları ve Senaryoları Yeniden Üretme
 
 Repodaki SUMO dosyaları hazırdır, bu adımlar yalnızca değiştirmek isteyenler içindir. Önce `SUMO_HOME` tanımlanır:
