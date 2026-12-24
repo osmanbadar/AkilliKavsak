@@ -1,0 +1,119 @@
+<mxfile host="Electron">
+  <diagram id="mimari" name="Mimari">
+    <mxGraphModel dx="1417" dy="1240" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="compose" parent="1" style="rounded=1;arcSize=2;dashed=1;dashPattern=8 6;fillColor=none;strokeColor=#555555;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=15;html=1;" value="Docker Compose  (tek komut: docker compose up -d)" vertex="1">
+          <mxGeometry height="690" width="1320" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka" parent="1" style="rounded=1;arcSize=4;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontStyle=1;fontSize=14;spacingTop=6;whiteSpace=wrap;html=1;" value="Apache Kafka 3.9 (KRaft)&lt;br&gt;5 topic · 3 partition · key = tls_id" vertex="1">
+          <mxGeometry height="455" width="360" x="470" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="raw" parent="1" style="rounded=1;fillColor=#ffffff;strokeColor=#d6b656;fontFamily=Courier New;fontSize=14;fontStyle=1;html=1;" value="traffic.raw" vertex="1">
+          <mxGeometry height="50" width="300" x="500" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="metrics" parent="1" style="rounded=1;fillColor=#ffffff;strokeColor=#d6b656;fontFamily=Courier New;fontSize=14;fontStyle=1;html=1;" value="traffic.metrics" vertex="1">
+          <mxGeometry height="50" width="300" x="500" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="commands" parent="1" style="rounded=1;fillColor=#ffffff;strokeColor=#d6b656;fontFamily=Courier New;fontSize=14;fontStyle=1;html=1;" value="signal.commands" vertex="1">
+          <mxGeometry height="50" width="300" x="500" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="applied" parent="1" style="rounded=1;fillColor=#ffffff;strokeColor=#d6b656;fontFamily=Courier New;fontSize=14;fontStyle=1;html=1;" value="signal.applied" vertex="1">
+          <mxGeometry height="50" width="300" x="500" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="stats" parent="1" style="rounded=1;fillColor=#ffffff;strokeColor=#d6b656;fontFamily=Courier New;fontSize=14;fontStyle=1;html=1;" value="system.stats" vertex="1">
+          <mxGeometry height="50" width="300" x="500" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="bridge" parent="1" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;b&gt;sumo-bridge&lt;/b&gt;&lt;br&gt;SUMO 1.28 + TraCI&lt;br&gt;İzmit ağı · 3 kavşak · 22 şerit" vertex="1">
+          <mxGeometry height="140" width="270" x="70" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="config" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=13;whiteSpace=wrap;html=1;" value="config/control.yaml&lt;br&gt;.env" vertex="1">
+          <mxGeometry height="80" width="270" x="70" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="spark" parent="1" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;b&gt;Spark Structured Streaming 3.5.3&lt;/b&gt;&lt;br&gt;10 sn pencere · 5 sn kayma&lt;br&gt;watermark 2 sn · trigger 2 sn" vertex="1">
+          <mxGeometry height="125" width="290" x="990" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="decision" parent="1" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;b&gt;Karar servisi (Python)&lt;/b&gt;&lt;br&gt;eşik kuralları · histerezis&lt;br&gt;en az 60 sn aralık" vertex="1">
+          <mxGeometry height="125" width="290" x="990" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="clickhouse" parent="1" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;b&gt;ClickHouse 24.8&lt;/b&gt;&lt;br&gt;Kafka engine → MV → MergeTree · 5 tablo" vertex="1">
+          <mxGeometry height="95" width="360" x="470" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="grafana" parent="1" style="rounded=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;whiteSpace=wrap;html=1;" value="&lt;b&gt;Grafana 11.3&lt;/b&gt;&lt;br&gt;otomatik dashboard · 11 panel" vertex="1">
+          <mxGeometry height="95" width="290" x="990" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=0;fillColor=#ffffff;strokeColor=#bbbbbb;align=left;spacingLeft=10;fontSize=12;whiteSpace=wrap;html=1;" value="Kırmızı: kontrol döngüsü&lt;br&gt;(uçtan uca ort. 6,9 sn)&lt;br&gt;Siyah: veri akışı&lt;br&gt;Kesik gri: yapılandırma" vertex="1">
+          <mxGeometry height="105" width="270" x="70" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="experiments" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=13;whiteSpace=wrap;html=1;" value="experiments/ (Compose dışında)&lt;br&gt;run_all.py → collect.py → analyze.py&lt;br&gt;CSV · tablo · grafik" vertex="1">
+          <mxGeometry height="85" width="360" x="470" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" edge="1" parent="1" source="bridge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c00000;fontColor=#c00000;strokeWidth=3;exitX=1.0000;exitY=0.2500;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="raw" value="her 1 sn · 22 şerit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="raw" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c00000;fontColor=#c00000;strokeWidth=3;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.4400;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="spark" value="readStream">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="spark" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c00000;fontColor=#c00000;strokeWidth=3;exitX=0.0000;exitY=0.9200;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.2000;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="metrics" value="pencere özetleri">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c00000;fontColor=#c00000;strokeWidth=3;exitX=1.0000;exitY=0.7400;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.1600;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="decision" value="LOW / MEDIUM / HIGH">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="272" />
+              <mxPoint x="870" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="decision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c00000;fontColor=#c00000;strokeWidth=3;exitX=0.0000;exitY=0.5200;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.7000;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="commands" value="plan komutu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="commands" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#c00000;fontColor=#c00000;strokeWidth=3;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.7857;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="bridge" value="TraCI setProgram">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="335" />
+              <mxPoint x="420" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="bridge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontColor=#333333;strokeWidth=1.5;exitX=0.8148;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="applied" value="uygulama · gecikme">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="410" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="spark" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontColor=#333333;strokeWidth=1.5;exitX=1.0000;exitY=0.4800;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.5000;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="stats" value="kayıt/sn · batch süresi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1310" y="190" />
+              <mxPoint x="1310" y="485" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontColor=#333333;strokeWidth=1.5;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="clickhouse" value="Kafka engine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="clickhouse" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontColor=#333333;strokeWidth=1.5;exitX=1.0000;exitY=0.4947;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.4947;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="grafana" value="SQL">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="config" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#888888;fontColor=#888888;strokeWidth=1.5;exitX=0.3333;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.3333;entryY=1.0000;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;dashed=1;" target="bridge" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="config" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#888888;fontColor=#888888;strokeWidth=1.5;exitX=1.0000;exitY=0.7500;exitDx=0;exitDy=0;entryX=0.7931;entryY=1.0000;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;dashed=1;" target="decision" value="eşikler · kavşaklar">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="530" />
+              <mxPoint x="440" y="570" />
+              <mxPoint x="1220" y="570" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="clickhouse" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontColor=#333333;strokeWidth=1.5;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;fontSize=12;" target="experiments" value="collect.py (+ SUMO çıktıları)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
