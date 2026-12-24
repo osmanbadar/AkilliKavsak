@@ -116,6 +116,7 @@ python experiments/analyze.py
 | `zaman_serisi_durma.png` | Zamana göre duran araç sayısı |
 | `kavsak_kuyruk_surge.png` | surge senaryosunda kavşak bazında kuyruk |
 | `gecikme_dagilimi.png` | Uçtan uca gecikme dağılımı |
+
 Yüzde iyileşme pozitifse adaptif kontrol daha iyidir.
 
 ## Ağı, Planları ve Senaryoları Yeniden Üretme
