@@ -1,0 +1,10 @@
+scenario,seed,fixed,adaptive,iyilesme_pct
+lane_closure,1,31.65,30.83,2.6
+lane_closure,2,30.15,26.15,13.3
+lane_closure,3,33.37,30.69,8.0
+normal,1,27.94,28.02,-0.3
+normal,2,25.66,27.76,-8.2
+normal,3,29.84,32.26,-8.1
+surge,1,70.11,43.85,37.5
+surge,2,57.12,52.03,8.9
+surge,3,53.33,45.19,15.3
