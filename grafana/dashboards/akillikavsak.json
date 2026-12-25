@@ -3,7 +3,7 @@
   "title": "AkilliKavsak – Trafik ve Sinyal Kontrolü",
   "editable": true,
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "5s",
   "timezone": "browser",
   "time": {
@@ -33,52 +33,31 @@
   "panels": [
     {
       "id": 1,
-      "title": "Veri sürekliliği",
-      "type": "stat",
-      "description": "traffic.raw seq numaralarına göre kayıp mesaj oranı",
-      "datasource": {
-        "type": "grafana-clickhouse-datasource",
-        "uid": "clickhouse"
-      },
+      "type": "row",
+      "title": "Kavşakların anlık durumu",
+      "collapsed": false,
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 6,
-        "h": 4
+        "w": 24,
+        "h": 1
       },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-clickhouse-datasource",
-            "uid": "clickhouse"
-          },
-          "editorType": "sql",
-          "format": 1,
-          "queryType": "table",
-          "rawSql": "SELECT continuity_pct AS `Süreklilik %`, received AS `Alınan`, missing AS `Kayıp` FROM traffic.v_continuity WHERE run_id = '${run_id}'"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
-      "options": {}
+      "panels": []
     },
     {
       "id": 2,
-      "title": "Uçtan uca gecikme (ort / p95)",
       "type": "stat",
-      "description": "Son ham verinin üretiminden kararın SUMO'da uygulanmasına kadar geçen süre",
+      "title": "J1 – Baç Kavşağı",
+      "description": "Son penceredeki aktif sinyal planı ve yön gruplarının şerit başına ortalama kuyruğu. Renkler eşikleri gösterir: yeşil düşük, sarı orta (≥ 2,5 araç), kırmızı yüksek (≥ 5 araç).",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 6,
-        "y": 0,
-        "w": 6,
-        "h": 4
+        "x": 0,
+        "y": 1,
+        "w": 8,
+        "h": 5
       },
       "targets": [
         {
@@ -90,29 +69,107 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT round(avg(e2e_ms)) AS `Ortalama ms`, round(quantile(0.95)(e2e_ms)) AS `p95 ms`, count() AS `Uygulanan komut` FROM traffic.v_latency WHERE run_id = '${run_id}' AND status = 'applied'"
+          "rawSql": "SELECT (SELECT argMax(current_program, produced_at) FROM traffic.raw WHERE run_id = '${run_id}' AND tls_id LIKE 'GS_cluster_1369%') AS `Aktif plan`, (SELECT argMax(avg_queue, window_end) FROM traffic.metrics WHERE run_id = '${run_id}' AND tls_id LIKE 'GS_cluster_1369%' AND approach_group = 'NS') AS `Kuzey-güney kuyruk`, (SELECT argMax(avg_queue, window_end) FROM traffic.metrics WHERE run_id = '${run_id}' AND tls_id LIKE 'GS_cluster_1369%' AND approach_group = 'EW') AS `Doğu-batı kuyruk`"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "decimals": 1,
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#fade2a",
+                "value": 2.5
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Aktif plan"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "fixed": {
+                        "text": "Sabit",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      },
+                      "ns_priority": {
+                        "text": "K-G öncelikli",
+                        "color": "#3274d9",
+                        "index": 1
+                      },
+                      "ew_priority": {
+                        "text": "D-B öncelikli",
+                        "color": "#ff9830",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
       },
-      "options": {}
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      }
     },
     {
       "id": 3,
-      "title": "Bridge mesaj hızı (kayıt/sn)",
       "type": "stat",
-      "description": "",
+      "title": "J2 – Atatürk / Cumhuriyet",
+      "description": "Son penceredeki aktif sinyal planı ve yön gruplarının şerit başına ortalama kuyruğu. Renkler eşikleri gösterir: yeşil düşük, sarı orta (≥ 2,5 araç), kırmızı yüksek (≥ 5 araç).",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 6,
-        "h": 4
+        "x": 8,
+        "y": 1,
+        "w": 8,
+        "h": 5
       },
       "targets": [
         {
@@ -124,29 +181,107 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT round(count() / greatest(1, max(produced_at) - min(produced_at)), 1) AS `kayıt/sn` FROM traffic.raw WHERE run_id = '${run_id}'"
+          "rawSql": "SELECT (SELECT argMax(current_program, produced_at) FROM traffic.raw WHERE run_id = '${run_id}' AND tls_id LIKE 'GS_cluster_2363%') AS `Aktif plan`, (SELECT argMax(avg_queue, window_end) FROM traffic.metrics WHERE run_id = '${run_id}' AND tls_id LIKE 'GS_cluster_2363%' AND approach_group = 'NS') AS `Kuzey-güney kuyruk`, (SELECT argMax(avg_queue, window_end) FROM traffic.metrics WHERE run_id = '${run_id}' AND tls_id LIKE 'GS_cluster_2363%' AND approach_group = 'EW') AS `Doğu-batı kuyruk`"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "decimals": 1,
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#fade2a",
+                "value": 2.5
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Aktif plan"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "fixed": {
+                        "text": "Sabit",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      },
+                      "ns_priority": {
+                        "text": "K-G öncelikli",
+                        "color": "#3274d9",
+                        "index": 1
+                      },
+                      "ew_priority": {
+                        "text": "D-B öncelikli",
+                        "color": "#ff9830",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
       },
-      "options": {}
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      }
     },
     {
       "id": 4,
-      "title": "Spark işleme hızı (kayıt/sn)",
       "type": "stat",
-      "description": "Seçili zaman aralığındaki mikro-batch'lerin ortalaması (system.stats)",
+      "title": "J3 – Cumhuriyet / Hafız Binbaşı",
+      "description": "Son penceredeki aktif sinyal planı ve yön gruplarının şerit başına ortalama kuyruğu. Renkler eşikleri gösterir: yeşil düşük, sarı orta (≥ 2,5 araç), kırmızı yüksek (≥ 5 araç).",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 4
+        "x": 16,
+        "y": 1,
+        "w": 8,
+        "h": 5
       },
       "targets": [
         {
@@ -158,65 +293,120 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT round(avg(processed_rows_per_second)) AS `ort. kayıt/sn` FROM traffic.stats WHERE $__timeFilter(recorded_at) AND num_input_rows > 0"
+          "rawSql": "SELECT (SELECT argMax(current_program, produced_at) FROM traffic.raw WHERE run_id = '${run_id}' AND tls_id = '1295374310') AS `Aktif plan`, (SELECT argMax(avg_queue, window_end) FROM traffic.metrics WHERE run_id = '${run_id}' AND tls_id = '1295374310' AND approach_group = 'NS') AS `Kuzey-güney kuyruk`, (SELECT argMax(avg_queue, window_end) FROM traffic.metrics WHERE run_id = '${run_id}' AND tls_id = '1295374310' AND approach_group = 'EW') AS `Doğu-batı kuyruk`"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "decimals": 1,
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#fade2a",
+                "value": 2.5
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Aktif plan"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "fixed": {
+                        "text": "Sabit",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      },
+                      "ns_priority": {
+                        "text": "K-G öncelikli",
+                        "color": "#3274d9",
+                        "index": 1
+                      },
+                      "ew_priority": {
+                        "text": "D-B öncelikli",
+                        "color": "#ff9830",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
       },
-      "options": {}
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      }
     },
     {
       "id": 5,
-      "title": "Ortalama kuyruk – şerit başına (araç)",
-      "type": "timeseries",
-      "description": "Spark 10 sn / 5 sn kayan pencere çıktısı (traffic.metrics)",
-      "datasource": {
-        "type": "grafana-clickhouse-datasource",
-        "uid": "clickhouse"
-      },
+      "type": "row",
+      "title": "Sinyal planı değişiklikleri",
+      "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 4,
-        "w": 12,
-        "h": 9
+        "y": 6,
+        "w": 24,
+        "h": 1
       },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-clickhouse-datasource",
-            "uid": "clickhouse"
-          },
-          "editorType": "sql",
-          "format": 0,
-          "queryType": "timeseries",
-          "rawSql": "SELECT toDateTime64(window_end, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ' ', approach_group) AS seri, avg_queue FROM traffic.metrics WHERE run_id = '${run_id}' ORDER BY time"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "displayName": "${__field.labels.seri}"
-        },
-        "overrides": []
-      },
-      "options": {}
+      "panels": []
     },
     {
       "id": 6,
-      "title": "Ortalama doluluk (0–1)",
-      "type": "timeseries",
-      "description": "",
+      "type": "state-timeline",
+      "title": "Aktif sinyal planı (zaman çizelgesi)",
+      "description": "Her kavşağın zaman içinde hangi planla çalıştığı. K-G: kuzey-güney, D-B: doğu-batı öncelikli plan. Turuncu kesikli çizgiler uygulanan plan değişiklikleridir.",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 12,
-        "h": 9
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 7
       },
       "targets": [
         {
@@ -226,32 +416,70 @@
             "uid": "clickhouse"
           },
           "editorType": "sql",
-          "format": 0,
-          "queryType": "timeseries",
-          "rawSql": "SELECT toDateTime64(window_end, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ' ', approach_group) AS seri, avg_occupancy FROM traffic.metrics WHERE run_id = '${run_id}' ORDER BY time"
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT toStartOfInterval(toDateTime(produced_at), INTERVAL 5 SECOND) AS time, anyIf(current_program, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) = 'J1') AS J1, anyIf(current_program, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) = 'J2') AS J2, anyIf(current_program, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) = 'J3') AS J3 FROM traffic.raw WHERE run_id = '${run_id}' AND $__timeFilter(toDateTime(produced_at)) GROUP BY time ORDER BY time"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "displayName": "${__field.labels.seri}",
-          "unit": "percentunit"
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "fixed": {
+                  "text": "Sabit",
+                  "color": "#8e8e8e",
+                  "index": 0
+                },
+                "ns_priority": {
+                  "text": "K-G öncelikli",
+                  "color": "#3274d9",
+                  "index": 1
+                },
+                "ew_priority": {
+                  "text": "D-B öncelikli",
+                  "color": "#ff9830",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8e8e8e"
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0
+          }
         },
         "overrides": []
       },
-      "options": {}
+      "options": {
+        "showValue": "auto",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
     },
     {
       "id": 7,
-      "title": "Aktif sinyal planı",
-      "type": "state-timeline",
-      "description": "",
+      "type": "table",
+      "title": "Kontrol kararları",
+      "description": "Karar servisinin gönderdiği plan komutları ve gerekçeleri (en yeni üstte).",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"
       },
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 14,
         "w": 24,
         "h": 6
       },
@@ -265,53 +493,175 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT toStartOfInterval(toDateTime(produced_at), INTERVAL 5 SECOND) AS time, anyIf(current_program, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) = 'J1') AS J1, anyIf(current_program, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) = 'J2') AS J2, anyIf(current_program, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) = 'J3') AS J3 FROM traffic.raw WHERE run_id = '${run_id}' GROUP BY time ORDER BY time"
+          "rawSql": "SELECT toDateTime(decided_at) AS `Zaman`, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) AS `Kavşak`, previous_program AS `Önceki`, program_id AS `Yeni plan`, reason AS `Gerekçe` FROM traffic.commands WHERE run_id = '${run_id}' AND decided_at >= toUnixTimestamp($__fromTime) ORDER BY decided_at DESC"
         }
       ],
       "fieldConfig": {
-        "defaults": {
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "fixed": {
-                  "color": "blue",
-                  "index": 0
-                },
-                "ns_priority": {
-                  "color": "orange",
-                  "index": 1
-                },
-                "ew_priority": {
-                  "color": "purple",
-                  "index": 2
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Önceki"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "fixed": {
+                        "text": "Sabit",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      },
+                      "ns_priority": {
+                        "text": "K-G öncelikli",
+                        "color": "#3274d9",
+                        "index": 1
+                      },
+                      "ew_priority": {
+                        "text": "D-B öncelikli",
+                        "color": "#ff9830",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
                 }
               }
-            }
-          ]
-        },
-        "overrides": []
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yeni plan"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "fixed": {
+                        "text": "Sabit",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      },
+                      "ns_priority": {
+                        "text": "K-G öncelikli",
+                        "color": "#3274d9",
+                        "index": 1
+                      },
+                      "ew_priority": {
+                        "text": "D-B öncelikli",
+                        "color": "#ff9830",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Zaman"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kavşak"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Önceki"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yeni plan"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "showValue": "never",
-        "mergeValues": true,
-        "rowHeight": 0.8
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
       }
     },
     {
       "id": 8,
-      "title": "Ortalama bekleme süresi (sn)",
+      "type": "row",
+      "title": "Trafik göstergeleri (10 sn pencere, 5 sn kayma)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 9,
       "type": "timeseries",
-      "description": "",
+      "title": "Ortalama kuyruk – şerit başına (araç)",
+      "description": "Kesikli çizgiler eşiklerdir: sarı orta seviye (2,5 araç), kırmızı yüksek seviye (5 araç).",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"
       },
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 21,
         "w": 12,
-        "h": 8
+        "h": 9
       },
       "targets": [
         {
@@ -323,31 +673,160 @@
           "editorType": "sql",
           "format": 0,
           "queryType": "timeseries",
-          "rawSql": "SELECT toDateTime64(window_end, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ' ', approach_group) AS seri, avg_wait FROM traffic.metrics WHERE run_id = '${run_id}' ORDER BY time"
+          "rawSql": "SELECT toDateTime64(window_end, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ' ', approach_group) AS seri, avg_queue FROM traffic.metrics WHERE run_id = '${run_id}' AND $__timeFilter(toDateTime(window_end)) ORDER BY time"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "displayName": "${__field.labels.seri}",
-          "unit": "s"
+          "unit": "none",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisLabel": "araç",
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#fade2a",
+                "value": 2.5
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
         },
         "overrides": []
       },
-      "options": {}
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     },
     {
-      "id": 9,
-      "title": "Uçtan uca gecikme (ms)",
+      "id": 10,
       "type": "timeseries",
-      "description": "",
+      "title": "Ortalama doluluk",
+      "description": "Ölçülen 100 m'lik kesimin araçlarla dolu oranı. Kesikli çizgiler: sarı 0,18, kırmızı 0,30.",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"
       },
       "gridPos": {
         "x": 12,
-        "y": 19,
+        "y": 21,
         "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "queryType": "timeseries",
+          "rawSql": "SELECT toDateTime64(window_end, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ' ', approach_group) AS seri, avg_occupancy FROM traffic.metrics WHERE run_id = '${run_id}' AND $__timeFilter(toDateTime(window_end)) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.seri}",
+          "unit": "percentunit",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisLabel": "",
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#fade2a",
+                "value": 0.18
+              },
+              {
+                "color": "red",
+                "value": 0.3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Ortalama bekleme süresi (sn)",
+      "description": "Kesimdeki araçların toplam bekleme süresinin pencere ortalaması.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
         "h": 8
       },
       "targets": [
@@ -360,35 +839,74 @@
           "editorType": "sql",
           "format": 0,
           "queryType": "timeseries",
-          "rawSql": "SELECT toDateTime64(applied_at, 3) AS time, e2e_ms AS `uçtan uca`, analysis_ms AS `analiz`, apply_ms AS `uygulama` FROM traffic.v_latency v JOIN traffic.applied a USING (command_id) WHERE v.run_id = '${run_id}' ORDER BY time"
+          "rawSql": "SELECT toDateTime64(window_end, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ' ', approach_group) AS seri, avg_wait FROM traffic.metrics WHERE run_id = '${run_id}' AND $__timeFilter(toDateTime(window_end)) ORDER BY time"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ms",
+          "displayName": "${__field.labels.seri}",
+          "unit": "none",
           "custom": {
-            "drawStyle": "points",
-            "pointSize": 8
-          }
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisLabel": "saniye",
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0
         },
         "overrides": []
       },
-      "options": {}
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     },
     {
-      "id": 10,
-      "title": "Kontrol kararları",
-      "type": "table",
-      "description": "",
+      "id": 12,
+      "type": "row",
+      "title": "Sistem metrikleri",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Veri sürekliliği",
+      "description": "traffic.raw sıra numaralarına (seq) göre kayıp mesaj oranı.",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"
       },
       "gridPos": {
         "x": 0,
-        "y": 27,
-        "w": 16,
-        "h": 8
+        "y": 39,
+        "w": 6,
+        "h": 4
       },
       "targets": [
         {
@@ -400,28 +918,367 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "table",
-          "rawSql": "SELECT toDateTime(decided_at) AS `Zaman`, multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id) AS `Kavşak`, previous_program AS `Önceki`, program_id AS `Yeni plan`, reason AS `Gerekçe`, round(avg_queue, 1) AS `Kuyruk`, round(avg_occupancy, 2) AS `Doluluk` FROM traffic.commands WHERE run_id = '${run_id}' ORDER BY decided_at DESC"
+          "rawSql": "SELECT continuity_pct AS `Süreklilik`, missing AS `Kayıp mesaj` FROM traffic.v_continuity WHERE run_id = '${run_id}'"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
-        "overrides": []
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Süreklilik"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 99
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Kayıp mesaj"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
-      "options": {}
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
     },
     {
-      "id": 11,
-      "title": "Spark mikro-batch işleme hızı",
-      "type": "timeseries",
-      "description": "",
+      "id": 14,
+      "type": "stat",
+      "title": "Uçtan uca gecikme",
+      "description": "Verinin üretilmesinden plan komutunun SUMO'da uygulanmasına kadar geçen süre (seçili zaman aralığı).",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 16,
-        "y": 27,
-        "w": 8,
+        "x": 6,
+        "y": 39,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT round(avg(v.e2e_ms) / 1000, 1) AS `Ortalama`, round(quantile(0.95)(v.e2e_ms) / 1000, 1) AS `p95`, count() AS `Komut` FROM traffic.v_latency v JOIN traffic.applied a USING (command_id) WHERE v.run_id = '${run_id}' AND v.status = 'applied' AND a.applied_at >= toUnixTimestamp($__fromTime)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "s",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#fade2a",
+                "value": 15
+              },
+              {
+                "color": "red",
+                "value": 30
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Komut"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3274d9"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Bridge mesaj hızı (son 30 sn)",
+      "description": "sumo-bridge'in son 30 gerçek saniyede Kafka'ya yazdığı mesaj hızı. Simülasyon saniyesi başına 22 mesaj üretilir; STEP_DELAY=0,5 ile gerçek zamanda yaklaşık 44 kayıt/sn beklenir.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 39,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "WITH (SELECT max(produced_at) FROM traffic.raw WHERE run_id = '${run_id}') AS m SELECT round(count() / 30, 1) AS `kayıt/sn` FROM traffic.raw WHERE run_id = '${run_id}' AND produced_at > m - 30"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 15
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Spark işleme hızı",
+      "description": "Spark mikro-batch'lerinin ortalama işleme hızı (seçili zaman aralığı).",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 39,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT round(avg(processed_rows_per_second)) AS `kayıt/sn` FROM traffic.stats WHERE $__timeFilter(recorded_at) AND num_input_rows > 0"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 22
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Komut başına gecikme",
+      "description": "Her plan komutunun uçtan uca gecikmesi: verinin üretilmesinden komutun SUMO'da uygulanmasına kadar.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 0,
+          "queryType": "timeseries",
+          "rawSql": "SELECT toDateTime64(a.applied_at, 3) AS time, v.e2e_ms / 1000 AS `uçtan uca gecikme` FROM traffic.v_latency v JOIN traffic.applied a USING (command_id) WHERE v.run_id = '${run_id}' AND $__timeFilter(toDateTime(a.applied_at)) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 9,
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Spark mikro-batch işleme hızı",
+      "description": "Spark'ın işleyebildiği hız (işlenen) ile gelen veri hızı. İşlenen sürekli gelenden yüksekse hat gecikmeye düşmez.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 43,
+        "w": 12,
         "h": 8
       },
       "targets": [
@@ -438,10 +1295,67 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "axisSoftMin": 0
+          }
+        },
         "overrides": []
       },
-      "options": {}
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     }
-  ]
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "name": "Plan değişiklikleri",
+        "enable": true,
+        "iconColor": "#ff9830",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "target": {
+          "refId": "Anno",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "rawSql": "SELECT toDateTime64(a.applied_at, 3) AS time, concat(multiIf(tls_id LIKE 'GS_cluster_1369%', 'J1', tls_id LIKE 'GS_cluster_2363%', 'J2', tls_id = '1295374310', 'J3', tls_id), ': ', previous_program, ' → ', program_id) AS text FROM traffic.applied a WHERE a.run_id = '${run_id}' AND a.status = 'applied' AND $__timeFilter(toDateTime(a.applied_at))"
+        }
+      }
+    ]
+  }
 }
